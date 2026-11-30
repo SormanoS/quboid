@@ -95,6 +95,12 @@ On Windows, pressing `AltGr` sends `Ctrl+Alt`. On layouts where `AltGr` types th
 The [Microsoft Store](https://apps.microsoft.com/detail/9NJMQV24WD26?cid=readme) and `winget` (`--source msstore`) builds are signed by Microsoft and install without warnings. The standalone `.msi` and `.zip` on GitHub Releases are built directly from this repository by [`.github/workflows/release.yml`](.github/workflows/release.yml) with SHA-256 checksums, but they are not signed with a commercial Authenticode certificate yet, so SmartScreen warns on first run.
 </details>
 
+<details>
+<summary><strong>How does portable mode work, and where are my settings stored?</strong></summary>
+
+Placing an empty `portable.flag` file next to `quboid-app.exe` (already included in the portable ZIP) keeps `config.json` and the rolling diagnostic log (`logs\`) in the same folder as the executable. Standard MSI installations store settings in `%APPDATA%\Quboid` and logs in `%LOCALAPPDATA%\Quboid\logs`, while Microsoft Store installations keep them in `%LOCALAPPDATA%\Packages\<package>\LocalCache\`. See [`PRIVACY.md`](PRIVACY.md) for details on what Quboid writes locally.
+</details>
+
 ## Privacy
 
 Quboid collects nothing and sends nothing. You don't have to take our word for it: the executable imports no networking library, and CI fails if a networking crate or DLL import ever appears.
