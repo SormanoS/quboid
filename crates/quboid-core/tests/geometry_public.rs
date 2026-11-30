@@ -292,3 +292,78 @@ fn moving_a_freely_positioned_window_between_monitors_does_not_apply_a_gap() {
         LayoutEngine::map_to_monitor(centered, from, to)
     );
 }
+
+#[test]
+fn portrait_monitor_above_origin_computes_halves_thirds_and_quarters() {
+    let work = Rect::new(0, -1920, 1080, 0);
+    let current = Rect::new(100, -1500, 900, -300);
+    let cases = [
+        (Action::LeftHalf, Rect::new(0, -1920, 540, 0)),
+        (Action::RightHalf, Rect::new(540, -1920, 1080, 0)),
+        (Action::TopHalf, Rect::new(0, -1920, 1080, -960)),
+        (Action::BottomHalf, Rect::new(0, -960, 1080, 0)),
+        (Action::TopLeft, Rect::new(0, -1920, 540, -960)),
+        (Action::TopRight, Rect::new(540, -1920, 1080, -960)),
+        (Action::BottomLeft, Rect::new(0, -960, 540, 0)),
+        (Action::BottomRight, Rect::new(540, -960, 1080, 0)),
+        (Action::FirstThird, Rect::new(0, -1920, 360, 0)),
+        (Action::CenterThird, Rect::new(360, -1920, 720, 0)),
+        (Action::LastThird, Rect::new(720, -1920, 1080, 0)),
+        (Action::FirstTwoThirds, Rect::new(0, -1920, 720, 0)),
+        (Action::CenterTwoThirds, Rect::new(180, -1920, 900, 0)),
+        (Action::LastTwoThirds, Rect::new(360, -1920, 1080, 0)),
+    ];
+
+    for (action, expected) in cases {
+        assert_eq!(
+            LayoutEngine::target(action, current, work),
+            Some(expected),
+            "{action:?}"
+        );
+    }
+}
+
+#[test]
+fn moving_between_landscape_and_stacked_portrait_monitor_preserves_destination_gap() {
+    let landscape = Rect::new(0, 0, 2560, 1440);
+    let portrait_above = Rect::new(0, -1920, 1080, 0);
+    let landscape_gap = LayoutEngine::gap_pixels(12, 120);
+    let portrait_gap = LayoutEngine::gap_pixels(12, 96);
+
+    for action in [
+        Action::LeftHalf,
+        Action::TopHalf,
+        Action::BottomRight,
+        Action::FirstThird,
+    ] {
+        let on_landscape = LayoutEngine::target(action, landscape, landscape)
+            .unwrap()
+            .inset(landscape_gap);
+        let expected_on_portrait = LayoutEngine::target(action, portrait_above, portrait_above)
+            .unwrap()
+            .inset(portrait_gap);
+
+        let moved_up = LayoutEngine::map_to_monitor_with_gap(
+            on_landscape,
+            landscape,
+            landscape_gap,
+            portrait_above,
+            portrait_gap,
+        )
+        .unwrap();
+        assert_eq!(
+            moved_up, expected_on_portrait,
+            "{action:?} landscape -> portrait"
+        );
+
+        let moved_down = LayoutEngine::map_to_monitor_with_gap(
+            moved_up,
+            portrait_above,
+            portrait_gap,
+            landscape,
+            landscape_gap,
+        )
+        .unwrap();
+        assert_eq!(moved_down, on_landscape, "{action:?} portrait -> landscape");
+    }
+}
