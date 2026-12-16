@@ -16,10 +16,10 @@ rust-version = "1.95"
 
 [workspace.dependencies]
 crossbeam-channel = "0.5.15"
-eframe = { version = "0.37.0", default-features = false, features = ["glow"] }
-egui = { version = "0.37.0", features = ["default_fonts"] }
+eframe = { version = "0.38.0", default-features = false, features = ["glow"] }
+egui = { version = "0.38.0", features = ["default_fonts"] }
 embed-resource = "3.0.11"
-egui_kittest = "0.37.0"
+egui_kittest = "0.38.0"
 rfd = "0.18.0"
 proptest = "1.11.0"
 serde = { version = "1.0.219", features = ["derive"] }
@@ -30,8 +30,8 @@ thiserror = "2.0.16"
 tracing = "0.1.41"
 tracing-appender = "0.2.3"
 tracing-subscriber = { version = "0.3.20", features = ["env-filter"] }
-tray-icon = "0.26.1"
-windows = { version = "0.62.2", features = [
+tray-icon = "0.28.0"
+windows = { version = "0.101.0", features = [
     "ApplicationModel",
     "Foundation",
     "Win32_Foundation",
